@@ -4,7 +4,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
 def conectar():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST"),
@@ -12,7 +11,6 @@ def conectar():
         password=os.getenv("DB_PASSWORD"),
         database=os.getenv("DB_NAME")
     )
-
 
 def listar_productos():
     conexion = conectar()
@@ -40,7 +38,6 @@ def listar_productos():
         cursor.close()
         conexion.close()
 
-
 def buscar_producto():
     nombre = input("Nombre a buscar: ")
 
@@ -63,7 +60,6 @@ def buscar_producto():
     finally:
         cursor.close()
         conexion.close()
-
 
 def registrar_producto():
     nombre = input("Nombre del producto: ").strip()
@@ -99,7 +95,7 @@ def registrar_producto():
 
 def actualizar_stock():
     codigo = int(input("ID del producto: "))
-    cantidad = int(input("Nuevo stock: "))
+    cantidad = float(input("Nuevo stock: "))
 
     if cantidad < 0:
         print("El stock no puede ser negativo.")
@@ -125,15 +121,54 @@ def actualizar_stock():
         cursor.close()
         conexion.close()
 
+def consultar_stock_menora10():
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    try:
+        cursor.execute("""SELECT nombre, stock FROM productos WHERE stock < 10""")
+        for producto in cursor.fetchall():
+            print(
+                "Nombre del producto: ",producto[0],
+                "Stock: ",producto[1],
+            )
+    finally:
+        cursor.close()
+        conexion.close()
+
+def actualizar_precios():
+    codigo = int(input("ID del producto: "))
+    precio = float(input("Ingrese el nuevo precio del producto: "))
+
+    if precio < 0:
+        print("El precio no puede ser negativo")
+        return
+
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    try:
+        cursor.execute("""UPDATE productos SET precio = %s WHERE id_producto = %s""",(precio,codigo))
+
+        if cursor.rowcount == 0:
+            print("No se actualizo el precio del producto")
+        else:
+            conexion.commit()
+            print("Precio actualizado correctamente")
+    finally:
+        cursor.close()
+        conexion.close()        
 
 def menu():
     while True:
-        print("\n===== SISTEMA DE INVENTARIO =====")
-        print("1. Listar productos")
-        print("2. Buscar producto")
-        print("3. Registrar producto")
+        print("\n=====ABM DE PRODUCTOS VARIOS=====")
+        print("1. Mostrar listado general de  productos")
+        print("2. Buscar el producto solicitado")
+        print("3. Agregar producto al listado")
         print("4. Actualizar stock")
-        print("5. Salir")
+        print("5. Consultar productos con stock inferior a 10 unidades")
+        print("6. Modificar el precio de un producto establecido")
+        print("7. Salir")
 
         opcion = input("Seleccione una opcion: ")
 
@@ -149,16 +184,19 @@ def menu():
 
             elif opcion == "4":
                 actualizar_stock()
-
-            elif opcion == "5":
-                print("Programa finalizado.")
+            elif opcion == "5" :
+                consultar_stock_menora10()
+            elif opcion == "6":
+                actualizar_precios()
+            elif opcion == "7":
+                print("Fin del programa")       
                 break
-
             else:
                 print("Opcion incorrecta.")
 
         except (ValueError, mysql.connector.Error) as error:
             print("No se pudo completar la operacion:", error)
+
 
 if __name__ == "__main__":
     menu()
