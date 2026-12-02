@@ -11,3 +11,7 @@ Nos permite agregar, modificar y buscar diferentes productos
 # El motor de base de datos utilizado es 
 
 *SQL*
+
+**Acceso al repositorio**
+
+https://github.com/kake92/BD_Inventario_CarlosFernandez
