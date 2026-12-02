@@ -116,7 +116,7 @@ def actualizar_stock():
         else:
             conexion.commit()
             print("Stock actualizado correctamente.")
-
+            listar_productos()
     finally:
         cursor.close()
         conexion.close()
@@ -155,9 +155,49 @@ def actualizar_precios():
         else:
             conexion.commit()
             print("Precio actualizado correctamente")
+            listar_productos() #Se muestra el listado de los productos con los precios actualizados
     finally:
         cursor.close()
         conexion.close()        
+
+def agregar_Categoria(): #Mejora 1
+    categoria = int(input("Ingrese la categoria: "))
+    nombre = input("Ingrese el nombre de la categoria: ")
+    if categoria < 0 and nombre is None:
+        print("Datos incorrectos")
+
+    try:
+        conexion = conectar()
+        cursor = conexion.cursor()
+
+        cursor.execute("""INSERT INTO categorias (id_categoria, nombre) 
+        VALUES(%s, %s)""",(categoria, nombre))
+        conexion.commit()
+        print("Categoría registrada correctamente")
+    except mysql.connector.Error:
+        conexion.rollback()
+        print("No se pudo agregar la categoria")
+    finally:
+        cursor.close()
+        conexion.close()
+
+def listar_categorias(): #Mejora 2
+    conexion = conectar()
+    cursor = conexion.cursor()
+
+    try:
+        cursor.execute("""
+            SELECT id_categoria, nombre FROM categorias ORDER BY id_categoria
+        """)
+
+        for categoria in cursor.fetchall():
+            print(
+                categoria[0],
+                categoria[1]
+            )
+    finally:
+        cursor.close()
+        conexion.close()
 
 def menu():
     while True:
@@ -166,29 +206,32 @@ def menu():
         print("2. Buscar el producto solicitado")
         print("3. Agregar producto al listado")
         print("4. Actualizar stock")
-        print("5. Consultar productos con stock inferior a 10 unidades")
-        print("6. Modificar el precio de un producto establecido")
-        print("7. Salir")
+        print("5. Agregar nueva categoría")
+        print("6. Mostrar listado de categorias")
+        print("7. Consultar productos con stock inferior a 10 unidades")
+        print("8. Modificar el precio de un producto establecido")
+        print("9. Salir")
 
         opcion = input("Seleccione una opcion: ")
 
         try:
             if opcion == "1":
                 listar_productos()
-
             elif opcion == "2":
                 buscar_producto()
-
             elif opcion == "3":
                 registrar_producto()
-
             elif opcion == "4":
                 actualizar_stock()
-            elif opcion == "5" :
-                consultar_stock_menora10()
-            elif opcion == "6":
-                actualizar_precios()
+            elif opcion == "5":
+                agregar_Categoria()
+            elif opcion == "6":    
+                listar_categorias()
             elif opcion == "7":
+                consultar_stock_menora10()
+            elif opcion == "8":
+                actualizar_precios()
+            elif opcion == "9":
                 print("Fin del programa")       
                 break
             else:
